@@ -277,7 +277,7 @@ export function AdminPanelClient() {
         <button type="button" onClick={() => setActiveTab("editar")}
           className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${activeTab === "editar" ? "bg-[#0F2A4A] text-white shadow-sm" : "text-[#4d4632] hover:bg-[#f2f4f6]"}`}>
           <Edit3 className="w-4 h-4" />
-          Editar / Eliminar
+          Editar
         </button>
       </div>
 
