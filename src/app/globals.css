@@ -1,26 +1,95 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-karla), ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy: #0F2A4A;
+  --color-navy-deep: #001c3a;
+  --color-navy-soft: #304869;
+  --color-school-yellow: #FACC15;
+  --color-school-yellow-soft: #ffe083;
+  --color-canvas: #F8FAFC;
+  --color-surface: #f7f9fb;
+  --color-surface-low: #f2f4f6;
+  --color-surface-container: #eceef0;
+  --color-secondary-fixed: #d4e3ff;
+  --color-tertiary: #006876;
+  --color-tertiary-container: #33e4ff;
+  --color-tertiary-fixed: #a0efff;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #F8FAFC;
+    color: #191c1e;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* ==========================================================================
+   Estilos dedicados para Exportación a PDF (@media print)
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #191c1e !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  main {
+    padding-top: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-sheet-wrapper {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .print-a4-frame {
+    border: 3px solid #0F2A4A !important;
+    padding: 4px !important;
+    background: #ffffff !important;
+    border-radius: 4px !important;
+  }
+
+  .print-a4-inner {
+    border: 2px solid #FACC15 !important;
+    padding: 16px !important;
+    background: #ffffff !important;
+    border-radius: 2px !important;
+  }
+
+  .print-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    box-shadow: none !important;
+    border: 1px solid #d4e3ff !important;
+  }
 }
