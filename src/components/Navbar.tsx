@@ -20,7 +20,7 @@ export function Navbar() {
             className="h-10 w-auto object-contain shrink-0 rounded-md"
           />
           <span className="font-display text-lg sm:text-xl font-bold text-white tracking-tight truncate">
-            Kinder Yellow Slam Book
+            3rd. Yellow Slam Book
           </span>
           <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FACC15] text-[#231b00] text-xs font-bold tracking-wide shrink-0">
             Clase 2026

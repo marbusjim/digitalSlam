@@ -224,8 +224,8 @@ export function ProfileViewClient({ perfil, initialEntradas }: ProfileViewClient
             <div className="flex items-center gap-2.5">
               <img src="/logo-hs.png" alt="Hughes Schools" className="h-10 w-auto object-contain" />
               <div>
-                <p className="font-display font-bold text-sm text-[#0F2A4A]">Kinder Yellow Slam Book</p>
-                <p className="text-[11px] uppercase tracking-widest text-[#4d4632]">Anuario Escolar · Promoción 2026</p>
+                <p className="font-display font-bold text-sm text-[#0F2A4A]">3rd. Yellow Slam Book</p>
+                <p className="text-[11px] uppercase tracking-widest text-[#4d4632]">Anuario Escolar · 3rd. Yellow 2026</p>
               </div>
             </div>
           </div>
@@ -255,7 +255,7 @@ export function ProfileViewClient({ perfil, initialEntradas }: ProfileViewClient
               </span>
               <span className="hidden sm:inline-flex items-center gap-1.5 text-[#d4e3ff] text-xs font-bold">
                 <School className="w-4 h-4" />
-                Kínder Promoción 2026
+                3rd. Yellow 2026
               </span>
             </div>
           </section>
@@ -525,8 +525,8 @@ export function ProfileViewClient({ perfil, initialEntradas }: ProfileViewClient
 
           {/* Pie para PDF */}
           <footer className="hidden print:flex items-center justify-between mt-6 pt-3 border-t border-[#0F2A4A]/15 text-xs text-[#4d4632]">
-            <span>Kinder Yellow Slam Book · Edición Impresa</span>
-            <span>{perfil.nombre_completo} · Promoción 2026</span>
+            <span>3rd. Yellow Slam Book · Edición Impresa</span>
+            <span>{perfil.nombre_completo} · 3rd. Yellow 2026</span>
           </footer>
         </div>
       </div>

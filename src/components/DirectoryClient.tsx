@@ -99,7 +99,7 @@ export function DirectoryClient({
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FACC15] text-[#0F2A4A] text-xs font-bold uppercase tracking-wider mb-3 shadow-sm">
               <GraduationCap className="w-4 h-4" />
-              Directorio Oficial · Promoción 2026
+              Directorio Oficial · 3rd. Yellow 2026
             </div>
             <h1 className="font-display text-3xl sm:text-5xl font-bold text-white tracking-tight leading-tight mb-2">
               Directorio de la Clase
