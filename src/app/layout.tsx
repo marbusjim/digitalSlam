@@ -15,9 +15,9 @@ const karla = Karla({
 });
 
 export const metadata: Metadata = {
-  title: "Slam Digital Kínder · Anuario Interactivo",
+  title: "Slam Digital 3rd. Yellow · Anuario Interactivo",
   description:
-    "Anuario interactivo y libro de recuerdos para los pequeños graduados y profesores del curso de kínder.",
+    "Anuario interactivo y libro de recuerdos para los pequeños graduados y profesores del curso de 3rd. Yellow.",
 };
 
 export default function RootLayout({
