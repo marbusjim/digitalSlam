@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -6,6 +7,23 @@ import { getSupabaseClient } from "@/lib/supabase";
 import type { EntradaSlam, Perfil } from "@/types/slam";
 
 export const dynamic = "force-dynamic";
+
+// El título distingue cada pestaña y es el nombre sugerido del PDF
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const { data } =
+    (await getSupabaseClient()
+      ?.from("perfiles")
+      .select("nombre_completo")
+      .eq("slug", slug)
+      .maybeSingle()) ?? {};
+
+  return data ? { title: `${data.nombre_completo} · Slam Book 2026` } : {};
+}
 
 export default async function PerfilPage({
   params,
