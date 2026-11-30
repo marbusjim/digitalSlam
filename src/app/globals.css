@@ -29,6 +29,26 @@
     background-color: #F8FAFC;
     color: #191c1e;
   }
+
+  /* La barra superior fija no debe tapar anclas ni el elemento enfocado */
+  html {
+    scroll-padding-top: 5rem;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #5f5844;
+  }
+
+  :focus-visible {
+    outline: 3px solid #0F2A4A;
+    outline-offset: 2px;
+  }
+
+  /* Sobre fondo azul el foco va en amarillo */
+  header :focus-visible {
+    outline-color: #FACC15;
+  }
 }
 
 .font-display {
@@ -50,6 +70,16 @@
     color: #191c1e !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  /* Flujo en bloque: los contenedores flex y las alturas mínimas de pantalla
+     provocan hojas en blanco al paginar */
+  html,
+  body,
+  main {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
   }
 
   .no-print {
@@ -77,6 +107,9 @@
     padding: 4px !important;
     background: #ffffff !important;
     border-radius: 4px !important;
+    /* El marco se cierra y se repite en cada hoja */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .print-a4-inner {
@@ -84,6 +117,8 @@
     padding: 16px !important;
     background: #ffffff !important;
     border-radius: 2px !important;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .print-card {
@@ -91,5 +126,21 @@
     page-break-inside: avoid !important;
     box-shadow: none !important;
     border: 1px solid #d4e3ff !important;
+    /* Si un recuerdo es más alto que la hoja y se parte, cada parte conserva
+       borde y espaciado */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .print-keep-with-next {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+
+  .print-keep-with-previous {
+    break-inside: avoid;
+    break-before: avoid;
   }
 }
