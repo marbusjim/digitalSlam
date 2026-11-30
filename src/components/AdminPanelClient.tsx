@@ -121,7 +121,8 @@ export function AdminPanelClient() {
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Error al procesar la foto.";
-      forEdit ? setEditError(msg) : setSubmitError(msg);
+      if (forEdit) setEditError(msg);
+      else setSubmitError(msg);
     }
   };
 
@@ -212,10 +213,10 @@ export function AdminPanelClient() {
           </div>
           <h1 className="font-display text-2xl font-bold text-[#0F2A4A] mb-1">Panel Rápido de Carga</h1>
           <p className="text-sm text-[#4d4632] mb-6">Ingresa el PIN secreto del curso para registrar o editar alumnos y profesores.</p>
-          <input type="password" required value={pin} onChange={(e) => setPin(e.target.value)}
+          <input type="password" required aria-label="PIN del curso" value={pin} onChange={(e) => setPin(e.target.value)}
             placeholder="PIN del curso"
-            className="w-full px-4 py-3 rounded-2xl bg-[#f2f4f6] text-center text-base font-bold tracking-widest text-[#0F2A4A] focus:outline-none focus:ring-2 focus:ring-[#FACC15] mb-4" />
-          {authError && <p className="text-sm font-bold text-[#93000a] bg-[#ffdad6] px-3 py-2 rounded-xl mb-4">{authError}</p>}
+            className="w-full px-4 py-3 rounded-2xl bg-[#f2f4f6] text-center text-base font-bold tracking-widest text-[#0F2A4A] focus:ring-2 focus:ring-[#FACC15] mb-4" />
+          {authError && <p role="alert" className="text-sm font-bold text-[#93000a] bg-[#ffdad6] px-3 py-2 rounded-xl mb-4">{authError}</p>}
           <button type="submit" disabled={checkingPin}
             className="w-full py-3 rounded-full bg-[#0F2A4A] text-white font-bold text-sm hover:bg-[#304869] active:scale-95 transition-all cursor-pointer">
             {checkingPin ? "Verificando..." : "Desbloquear Panel"}
@@ -236,7 +237,7 @@ export function AdminPanelClient() {
         <p className="text-sm text-[#4d4632] mb-4">
           Esta acción borrará el perfil <strong>y todos sus recuerdos</strong> del slam. No se puede deshacer.
         </p>
-        {deletePerfilError && <p className="text-xs font-bold text-[#93000a] bg-[#ffdad6] px-3 py-2 rounded-xl mb-3">{deletePerfilError}</p>}
+        {deletePerfilError && <p role="alert" className="text-xs font-bold text-[#93000a] bg-[#ffdad6] px-3 py-2 rounded-xl mb-3">{deletePerfilError}</p>}
         <div className="flex gap-2">
           <button type="button" onClick={() => setDeletingPerfilId(null)}
             className="flex-1 py-2.5 rounded-full border border-[#0F2A4A]/20 text-sm font-bold text-[#4d4632] hover:bg-[#f2f4f6] transition-colors cursor-pointer">
@@ -270,11 +271,13 @@ export function AdminPanelClient() {
       {/* Tabs */}
       <div className="flex gap-2 bg-white rounded-2xl p-1.5 shadow-sm border border-[#0F2A4A]/8 w-fit">
         <button type="button" onClick={() => setActiveTab("crear")}
+          aria-pressed={activeTab === "crear"}
           className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${activeTab === "crear" ? "bg-[#0F2A4A] text-white shadow-sm" : "text-[#4d4632] hover:bg-[#f2f4f6]"}`}>
           <PlusCircle className="w-4 h-4" />
           Nuevo perfil
         </button>
         <button type="button" onClick={() => setActiveTab("editar")}
+          aria-pressed={activeTab === "editar"}
           className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${activeTab === "editar" ? "bg-[#0F2A4A] text-white shadow-sm" : "text-[#4d4632] hover:bg-[#f2f4f6]"}`}>
           <Edit3 className="w-4 h-4" />
           Editar
@@ -291,35 +294,35 @@ export function AdminPanelClient() {
               { label: "Apodo o frase corta", value: apodo, onChange: setApodo, placeholder: "Ej. El Pequeño Explorador" },
               { label: "Color favorito", value: colorFavorito, onChange: setColorFavorito, placeholder: "Ej. Azul Cielo" },
               { label: "Comida favorita", value: comidaFavorita, onChange: setComidaFavorita, placeholder: "Ej. Pizza de queso" },
-            ].map(({ label, value, onChange, placeholder, required }) => (
+            ].map(({ label, value, onChange, placeholder, required }, i) => (
               <div key={label}>
-                <label className="block text-sm font-bold text-[#0F2A4A] mb-1.5">{label}</label>
-                <input type="text" required={required} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-                  className="w-full px-4 py-3 rounded-2xl bg-[#f2f4f6] text-sm focus:outline-none focus:ring-2 focus:ring-[#FACC15]" />
+                <label htmlFor={`crear-${i}`} className="block text-sm font-bold text-[#0F2A4A] mb-1.5">{label}</label>
+                <input id={`crear-${i}`} type="text" required={required} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
+                  className="w-full px-4 py-3 rounded-2xl bg-[#f2f4f6] text-sm focus:ring-2 focus:ring-[#FACC15]" />
               </div>
             ))}
             <div>
-              <label className="block text-sm font-bold text-[#0F2A4A] mb-1.5">Rol en el curso *</label>
-              <select value={rol} onChange={(e) => setRol(e.target.value as RolPerfil)}
-                className="w-full px-4 py-3 rounded-2xl bg-[#f2f4f6] text-sm font-bold text-[#0F2A4A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]">
+              <label htmlFor="crear-rol" className="block text-sm font-bold text-[#0F2A4A] mb-1.5">Rol en el curso *</label>
+              <select id="crear-rol" value={rol} onChange={(e) => setRol(e.target.value as RolPerfil)}
+                className="w-full px-4 py-3 rounded-2xl bg-[#f2f4f6] text-sm font-bold text-[#0F2A4A] focus:ring-2 focus:ring-[#FACC15]">
                 <option value="Alumno">Alumno</option>
                 <option value="Profesor">Profesor</option>
               </select>
             </div>
             <div>
-              <label className="block text-sm font-bold text-[#0F2A4A] mb-1.5">{rol === "Profesor" ? "Deseo para el curso" : "Cuando sea grande"}</label>
-              <input type="text" value={suenoFuturo} onChange={(e) => setSuenoFuturo(e.target.value)}
+              <label htmlFor="crear-sueno" className="block text-sm font-bold text-[#0F2A4A] mb-1.5">{rol === "Profesor" ? "Deseo para el curso" : "Cuando sea grande"}</label>
+              <input id="crear-sueno" type="text" value={suenoFuturo} onChange={(e) => setSuenoFuturo(e.target.value)}
                 placeholder={rol === "Profesor" ? "Ej. Que nunca pierdan la curiosidad" : "Ej. Astronauta"}
-                className="w-full px-4 py-3 rounded-2xl bg-[#f2f4f6] text-sm focus:outline-none focus:ring-2 focus:ring-[#FACC15]" />
+                className="w-full px-4 py-3 rounded-2xl bg-[#f2f4f6] text-sm focus:ring-2 focus:ring-[#FACC15]" />
             </div>
           </div>
           <div>
-            <label className="block text-sm font-bold text-[#0F2A4A] mb-1.5">Foto de perfil (se comprime automáticamente)</label>
+            <p className="block text-sm font-bold text-[#0F2A4A] mb-1.5">Foto de perfil (se comprime automáticamente)</p>
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-              <label className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#d4e3ff] text-[#0F2A4A] text-sm font-bold cursor-pointer hover:brightness-95 transition-all">
+              <label className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#d4e3ff] text-[#0F2A4A] text-sm font-bold cursor-pointer hover:brightness-95 transition-all relative focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-[#0F2A4A]">
                 <ImagePlus className="w-4 h-4" />
                 Seleccionar Foto
-                <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, false)} className="hidden" />
+                <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, false)} className="sr-only" />
               </label>
               {fotoBase64 && (
                 <div className="flex items-center gap-3">
@@ -329,7 +332,7 @@ export function AdminPanelClient() {
               )}
             </div>
           </div>
-          {submitError && <div className="p-3 rounded-xl bg-[#ffdad6] text-[#93000a] text-sm font-bold">{submitError}</div>}
+          {submitError && <div role="alert" className="p-3 rounded-xl bg-[#ffdad6] text-[#93000a] text-sm font-bold">{submitError}</div>}
           <div className="flex justify-end pt-2">
             <button type="submit" disabled={submitting}
               className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#0F2A4A] text-white text-sm font-bold shadow-md hover:bg-[#304869] active:scale-95 disabled:opacity-60 transition-all cursor-pointer">
@@ -349,10 +352,10 @@ export function AdminPanelClient() {
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7f7660]" />
-                <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+                <input type="text" aria-label="Nombre del alumno o profesor" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleSearch(); } }}
                   placeholder="Nombre del alumno o profesor..."
-                  className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#f2f4f6] text-sm focus:outline-none focus:ring-2 focus:ring-[#FACC15]" />
+                  className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#f2f4f6] text-sm focus:ring-2 focus:ring-[#FACC15]" />
               </div>
               <button type="button" onClick={handleSearch} disabled={searching}
                 className="px-5 py-3 rounded-2xl bg-[#0F2A4A] text-white text-sm font-bold hover:bg-[#304869] disabled:opacity-60 transition-all cursor-pointer">
@@ -400,7 +403,7 @@ export function AdminPanelClient() {
                   <Edit3 className="w-5 h-5 text-[#006876]" />
                   Editando: {editingPerfil.nombre_completo}
                 </h2>
-                <button type="button" onClick={() => setEditingPerfil(null)} className="p-1.5 rounded-full text-[#4d4632] hover:bg-[#f2f4f6] cursor-pointer"><X className="w-4 h-4" /></button>
+                <button type="button" onClick={() => setEditingPerfil(null)} aria-label="Cerrar edición" className="p-1.5 rounded-full text-[#4d4632] hover:bg-[#f2f4f6] cursor-pointer"><X className="w-4 h-4" /></button>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -409,32 +412,32 @@ export function AdminPanelClient() {
                   { label: "Apodo o frase corta", value: editApodo, onChange: setEditApodo, placeholder: "Ej. El Pequeño Explorador" },
                   { label: "Color favorito", value: editColor, onChange: setEditColor, placeholder: "Ej. Azul Cielo" },
                   { label: "Comida favorita", value: editComida, onChange: setEditComida, placeholder: "Ej. Pizza de queso" },
-                ].map(({ label, value, onChange, required, placeholder }) => (
+                ].map(({ label, value, onChange, required, placeholder }, i) => (
                   <div key={label}>
-                    <label className="block text-sm font-bold text-[#0F2A4A] mb-1.5">{label}</label>
-                    <input type="text" required={required} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-                      className="w-full px-4 py-3 rounded-2xl bg-[#f2f4f6] text-sm focus:outline-none focus:ring-2 focus:ring-[#FACC15]" />
+                    <label htmlFor={`editar-${i}`} className="block text-sm font-bold text-[#0F2A4A] mb-1.5">{label}</label>
+                    <input id={`editar-${i}`} type="text" required={required} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
+                      className="w-full px-4 py-3 rounded-2xl bg-[#f2f4f6] text-sm focus:ring-2 focus:ring-[#FACC15]" />
                   </div>
                 ))}
                 <div>
-                  <label className="block text-sm font-bold text-[#0F2A4A] mb-1.5">Rol</label>
-                  <select value={editRol} onChange={(e) => setEditRol(e.target.value as RolPerfil)}
-                    className="w-full px-4 py-3 rounded-2xl bg-[#f2f4f6] text-sm font-bold text-[#0F2A4A] focus:outline-none focus:ring-2 focus:ring-[#FACC15]">
+                  <label htmlFor="editar-rol" className="block text-sm font-bold text-[#0F2A4A] mb-1.5">Rol</label>
+                  <select id="editar-rol" value={editRol} onChange={(e) => setEditRol(e.target.value as RolPerfil)}
+                    className="w-full px-4 py-3 rounded-2xl bg-[#f2f4f6] text-sm font-bold text-[#0F2A4A] focus:ring-2 focus:ring-[#FACC15]">
                     <option value="Alumno">Alumno</option>
                     <option value="Profesor">Profesor</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-[#0F2A4A] mb-1.5">{editRol === "Profesor" ? "Deseo para el curso" : "Cuando sea grande"}</label>
-                  <input type="text" value={editSueno} onChange={(e) => setEditSueno(e.target.value)}
+                  <label htmlFor="editar-sueno" className="block text-sm font-bold text-[#0F2A4A] mb-1.5">{editRol === "Profesor" ? "Deseo para el curso" : "Cuando sea grande"}</label>
+                  <input id="editar-sueno" type="text" value={editSueno} onChange={(e) => setEditSueno(e.target.value)}
                     placeholder={editRol === "Profesor" ? "Ej. Que nunca pierdan la curiosidad" : "Ej. Astronauta"}
-                    className="w-full px-4 py-3 rounded-2xl bg-[#f2f4f6] text-sm focus:outline-none focus:ring-2 focus:ring-[#FACC15]" />
+                    className="w-full px-4 py-3 rounded-2xl bg-[#f2f4f6] text-sm focus:ring-2 focus:ring-[#FACC15]" />
                 </div>
               </div>
 
               {/* Cambio de foto */}
               <div>
-                <label className="block text-sm font-bold text-[#0F2A4A] mb-2">Cambiar foto (opcional)</label>
+                <p className="block text-sm font-bold text-[#0F2A4A] mb-2">Cambiar foto (opcional)</p>
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 rounded-full bg-[#f2f4f6] overflow-hidden border-2 border-[#FACC15] shadow-sm shrink-0">
                     {editFotoPreview ? (
@@ -447,13 +450,13 @@ export function AdminPanelClient() {
                       </div>
                     )}
                   </div>
-                  <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#d4e3ff] text-[#0F2A4A] text-sm font-bold cursor-pointer hover:brightness-95 transition-all">
+                  <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#d4e3ff] text-[#0F2A4A] text-sm font-bold cursor-pointer hover:brightness-95 transition-all relative focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-[#0F2A4A]">
                     <ImagePlus className="w-4 h-4" />
                     {editFotoPreview ? "Cambiar foto" : "Subir nueva foto"}
-                    <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, true)} className="hidden" />
+                    <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, true)} className="sr-only" />
                   </label>
                   {editFotoPreview && (
-                    <button type="button" onClick={() => { setEditFotoBase64(null); setEditFotoPreview(null); }}
+                    <button type="button" aria-label="Quitar foto nueva" onClick={() => { setEditFotoBase64(null); setEditFotoPreview(null); }}
                       className="p-2 rounded-full bg-[#ffdad6] text-[#93000a] hover:opacity-90 cursor-pointer">
                       <X className="w-4 h-4" />
                     </button>
@@ -461,9 +464,9 @@ export function AdminPanelClient() {
                 </div>
               </div>
 
-              {editError && <div className="p-3 rounded-xl bg-[#ffdad6] text-[#93000a] text-sm font-bold">{editError}</div>}
+              {editError && <div role="alert" className="p-3 rounded-xl bg-[#ffdad6] text-[#93000a] text-sm font-bold">{editError}</div>}
               {editSuccess && (
-                <div className="p-3 rounded-xl bg-[#d4e3ff] text-[#0F2A4A] text-sm font-bold flex items-center gap-2">
+                <div role="status" className="p-3 rounded-xl bg-[#d4e3ff] text-[#0F2A4A] text-sm font-bold flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#006876]" />
                   {editSuccess}
                 </div>
