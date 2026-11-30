@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ShieldCheck, Users } from "lucide-react";
+import { ShieldCheck, Users } from "lucide-react";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -30,6 +30,7 @@ export function Navbar() {
         <nav className="flex items-center gap-1.5 sm:gap-2">
           <Link
             href="/"
+            aria-current={isHome ? "page" : undefined}
             className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-sm font-bold transition-colors ${
               isHome
                 ? "bg-[#FACC15] text-[#0F2A4A]"
@@ -37,11 +38,12 @@ export function Navbar() {
             }`}
           >
             <Users className="w-4 h-4" />
-            <span className="hidden sm:inline">Directorio</span>
+            <span className="sr-only sm:not-sr-only">Directorio</span>
           </Link>
 
           <Link
             href="/admin"
+            aria-current={isAdmin ? "page" : undefined}
             className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-sm font-bold transition-colors ${
               isAdmin
                 ? "bg-[#FACC15] text-[#0F2A4A]"
@@ -49,12 +51,8 @@ export function Navbar() {
             }`}
           >
             <ShieldCheck className="w-4 h-4" />
-            <span className="hidden sm:inline">Admin</span>
+            <span className="sr-only sm:not-sr-only">Admin</span>
           </Link>
-
-          <span className="hidden md:inline-flex w-8 h-8 rounded-full bg-[#FACC15]/20 text-[#FACC15] items-center justify-center ml-1">
-            <BookOpen className="w-4 h-4" />
-          </span>
         </nav>
       </div>
     </header>

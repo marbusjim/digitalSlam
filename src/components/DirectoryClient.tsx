@@ -69,7 +69,7 @@ export function DirectoryClient({
   return (
     <div className="flex flex-col w-full">
       {/* Hero Banner estilo Stitch con confeti geométrico */}
-      <section className="relative w-full bg-[#0F2A4A] text-white px-4 sm:px-6 py-10 sm:py-14 overflow-hidden shadow-md">
+      <section className="relative w-full bg-[#0F2A4A] text-white px-4 sm:px-6 pt-6 pb-10 sm:py-14 overflow-hidden shadow-md">
         <div className="absolute inset-0 pointer-events-none opacity-25">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <circle cx="8%" cy="25%" fill="#FACC15" r="7" />
@@ -105,12 +105,13 @@ export function DirectoryClient({
               Directorio de la Clase
             </h1>
             <p className="text-base sm:text-lg text-[#d4e3ff] leading-relaxed">
-              Explora los perfiles, sueños y recuerdos de nuestros profesores y pequeños graduados. ¡Entra a su perfil para dejarles un mensaje y un dibujo!
+              <span className="sm:hidden">Entra a un perfil y deja un mensaje o un dibujo.</span>
+              <span className="hidden sm:inline">Explora los perfiles, sueños y recuerdos de nuestros profesores y pequeños graduados. ¡Entra a su perfil para dejarles un mensaje y un dibujo!</span>
             </p>
           </div>
 
           {/* Quick Stats Scrapbook Pills */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="hidden md:flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#304869]/80 backdrop-blur-sm text-white shadow-sm">
               <span className="w-8 h-8 rounded-full bg-[#FACC15] text-[#0F2A4A] flex items-center justify-center font-bold text-sm">
                 {alumnosCount}
@@ -155,8 +156,9 @@ export function DirectoryClient({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar por nombre, apodo, comida favorita o sueño..."
-              className="w-full pl-11 pr-4 py-3 bg-[#f2f4f6] rounded-full text-sm text-[#191c1e] placeholder:text-[#7f7660] focus:outline-none focus:ring-2 focus:ring-[#FACC15] transition-all"
+              placeholder="Buscar por nombre o sueño..."
+              aria-label="Buscar por nombre, apodo, color, comida o sueño"
+              className="w-full pl-11 pr-4 py-3 bg-[#f2f4f6] rounded-full text-sm text-[#191c1e] placeholder:text-[#5f5844] focus:ring-2 focus:ring-[#FACC15] transition-all"
             />
           </div>
 
@@ -164,7 +166,8 @@ export function DirectoryClient({
             <button
               type="button"
               onClick={() => setFiltroRol("todos")}
-              className={`px-4 py-2 rounded-full text-sm font-bold transition-all cursor-pointer ${
+              aria-pressed={filtroRol === "todos"}
+              className={`px-3 sm:px-4 py-2 rounded-full text-sm font-bold transition-all cursor-pointer ${
                 filtroRol === "todos"
                   ? "bg-[#FACC15] text-[#0F2A4A] shadow-sm"
                   : "bg-[#f2f4f6] text-[#4d4632] hover:bg-[#eceef0]"
@@ -175,25 +178,27 @@ export function DirectoryClient({
             <button
               type="button"
               onClick={() => setFiltroRol("Profesor")}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold transition-all cursor-pointer ${
+              aria-pressed={filtroRol === "Profesor"}
+              className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-sm font-bold transition-all cursor-pointer ${
                 filtroRol === "Profesor"
                   ? "bg-[#FACC15] text-[#0F2A4A] shadow-sm"
                   : "bg-[#f2f4f6] text-[#4d4632] hover:bg-[#eceef0]"
               }`}
             >
-              <UserCheck className="w-4 h-4" />
+              <UserCheck className="hidden sm:block w-4 h-4" />
               Profesores ({profesoresCount})
             </button>
             <button
               type="button"
               onClick={() => setFiltroRol("Alumno")}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold transition-all cursor-pointer ${
+              aria-pressed={filtroRol === "Alumno"}
+              className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-sm font-bold transition-all cursor-pointer ${
                 filtroRol === "Alumno"
                   ? "bg-[#FACC15] text-[#0F2A4A] shadow-sm"
                   : "bg-[#f2f4f6] text-[#4d4632] hover:bg-[#eceef0]"
               }`}
             >
-              <Users className="w-4 h-4" />
+              <Users className="hidden sm:block w-4 h-4" />
               Alumnos ({alumnosCount})
             </button>
           </div>
@@ -201,7 +206,8 @@ export function DirectoryClient({
       </section>
 
       {/* Contenido Principal */}
-      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-12">
+      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8 sm:space-y-12">
+        <p role="status" className="sr-only">{filtrados.length} perfiles encontrados</p>
         {!supabaseConfigured && (
           <div className="bg-[#ffe083]/50 border-2 border-[#FACC15] rounded-2xl p-6 text-[#231b00]">
             <h2 className="font-display text-xl font-bold mb-1">
@@ -275,7 +281,7 @@ export function DirectoryClient({
                     {alumnos.length}
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                   {alumnos.map((perfil, idx) => (
                     <ProfileCard key={perfil.id} perfil={perfil} index={idx + 2} />
                   ))}
@@ -301,8 +307,8 @@ function ProfileCard({ perfil, index }: { perfil: PerfilConConteo; index: number
       />
 
       {/* Marco Polaroid */}
-      <div className="p-4 pb-0">
-        <div className="relative bg-[#f2f4f6] rounded-xl overflow-hidden aspect-square shadow-inner">
+      <div className="p-2.5 sm:p-4 pb-0 sm:pb-0">
+        <div className={`relative bg-[#f2f4f6] rounded-xl overflow-hidden shadow-inner ${isProfesor ? "aspect-[4/3] sm:aspect-square" : "aspect-square"}`}>
           {perfil.foto_url ? (
             <img
               src={perfil.foto_url}
@@ -327,14 +333,15 @@ function ProfileCard({ perfil, index }: { perfil: PerfilConConteo; index: number
           <span className="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-white/95 text-[#0F2A4A] text-xs font-bold shadow flex items-center gap-1">
             <Heart className="w-3 h-3 text-[#ba1a1a] fill-current" />
             {perfil.entradas_count}
+            <span className="sr-only"> recuerdos</span>
           </span>
         </div>
       </div>
 
       {/* Datos del perfil */}
-      <div className="p-4 flex flex-col flex-1 justify-between gap-3">
+      <div className="p-2.5 sm:p-4 flex flex-col flex-1 justify-between gap-3">
         <div>
-          <h3 className="font-display text-xl font-bold text-[#191c1e] leading-tight group-hover:text-[#0F2A4A] transition-colors">
+          <h3 className="font-display text-base sm:text-xl break-words font-bold text-[#191c1e] leading-tight group-hover:text-[#0F2A4A] transition-colors">
             {perfil.nombre_completo}
           </h3>
           {perfil.apodo && (
@@ -346,24 +353,32 @@ function ProfileCard({ perfil, index }: { perfil: PerfilConConteo; index: number
           <div className="mt-3 space-y-2 text-sm">
             {perfil.sueno_futuro && (
               <div className="flex items-start gap-2 bg-[#f2f4f6] p-2 rounded-xl">
-                <span className="text-base leading-none">🚀</span>
+                <span aria-hidden="true" className="hidden sm:inline text-base leading-none">🚀</span>
                 <div className="min-w-0">
                   <span className="text-[11px] font-bold text-[#4d4632] uppercase block">
                     {isProfesor ? "Deseo para el curso" : "Cuando sea grande"}
                   </span>
-                  <p className="font-bold text-[#191c1e] truncate text-sm">
+                  <p className="font-bold text-[#191c1e] whitespace-pre-line break-words text-sm">
                     {perfil.sueno_futuro}
                   </p>
                 </div>
               </div>
             )}
 
-            <div className="flex items-center justify-between text-xs px-1 text-[#4d4632] gap-2">
+            <div className="flex flex-wrap items-center justify-between text-xs px-1 text-[#4d4632] gap-x-2 gap-y-1">
               {perfil.color_favorito && (
-                <span className="truncate">🎨 {perfil.color_favorito}</span>
+                <span className="break-words min-w-0">
+                  <span aria-hidden="true">🎨 </span>
+                  <span className="sr-only">Color favorito: </span>
+                  {perfil.color_favorito}
+                </span>
               )}
               {perfil.comida_favorita && (
-                <span className="truncate">🍽️ {perfil.comida_favorita}</span>
+                <span className="break-words min-w-0">
+                  <span aria-hidden="true">🍽️ </span>
+                  <span className="sr-only">Comida favorita: </span>
+                  {perfil.comida_favorita}
+                </span>
               )}
             </div>
           </div>
@@ -373,7 +388,8 @@ function ProfileCard({ perfil, index }: { perfil: PerfilConConteo; index: number
           href={`/perfil/${perfil.slug}`}
           className="w-full py-2.5 px-4 rounded-full bg-[#0F2A4A] text-white text-sm font-bold flex items-center justify-center gap-1.5 hover:bg-[#304869] transition-all active:scale-95 shadow-sm"
         >
-          <span>Ver Perfil y Firmar</span>
+          <span className="sm:hidden">Ver perfil</span>
+          <span className="hidden sm:inline">Ver Perfil y Firmar</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
