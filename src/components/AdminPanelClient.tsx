@@ -8,6 +8,7 @@ import {
   Edit3,
   ExternalLink,
   ImagePlus,
+  Images,
   Lock,
   PlusCircle,
   Search,
@@ -22,6 +23,7 @@ import {
   eliminarPerfilAdmin,
   verificarPinAdmin,
 } from "@/app/actions/admin";
+import { AdminAlbum } from "@/components/AdminAlbum";
 import type { Perfil, RolPerfil } from "@/types/slam";
 import { getSupabaseClient } from "@/lib/supabase";
 
@@ -50,7 +52,7 @@ async function compressImageToBase64(file: File): Promise<{ dataUrl: string; ori
   });
 }
 
-type AdminTab = "crear" | "editar";
+type AdminTab = "crear" | "editar" | "album";
 
 export function AdminPanelClient() {
   const router = useRouter();
@@ -269,7 +271,7 @@ export function AdminPanelClient() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 bg-white rounded-2xl p-1.5 shadow-sm border border-[#0F2A4A]/8 w-fit">
+      <div className="flex flex-wrap gap-2 bg-white rounded-2xl p-1.5 shadow-sm border border-[#0F2A4A]/8 w-fit">
         <button type="button" onClick={() => setActiveTab("crear")}
           aria-pressed={activeTab === "crear"}
           className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${activeTab === "crear" ? "bg-[#0F2A4A] text-white shadow-sm" : "text-[#4d4632] hover:bg-[#f2f4f6]"}`}>
@@ -282,7 +284,15 @@ export function AdminPanelClient() {
           <Edit3 className="w-4 h-4" />
           Editar
         </button>
+        <button type="button" onClick={() => setActiveTab("album")}
+          aria-pressed={activeTab === "album"}
+          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${activeTab === "album" ? "bg-[#0F2A4A] text-white shadow-sm" : "text-[#4d4632] hover:bg-[#f2f4f6]"}`}>
+          <Images className="w-4 h-4" />
+          Álbum
+        </button>
       </div>
+
+      {activeTab === "album" && <AdminAlbum pin={pin} />}
 
       {/* ── Tab: Crear ── */}
       {activeTab === "crear" && (
