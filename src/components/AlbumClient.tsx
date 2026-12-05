@@ -87,9 +87,10 @@ export function AlbumClient({ album }: { album: PaginaAlbum }) {
   const [progreso, setProgreso] = useState<string | null>(null);
   const [errores, setErrores] = useState<string[]>([]);
   const [aviso, setAviso] = useState<string | null>(null);
-  const [abierta, setAbierta] = useState<FotoAlbum | null>(null);
+  const [abiertaId, setAbiertaId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const cerrarVisor = useCallback(() => setAbierta(null), []);
+  const cerrarVisor = useCallback(() => setAbiertaId(null), []);
+  const indiceAbierta = fotos.findIndex((f) => f.id === abiertaId);
 
   const subir = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const archivos = Array.from(e.target.files ?? []);
@@ -167,7 +168,7 @@ export function AlbumClient({ album }: { album: PaginaAlbum }) {
         <ul className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
           {fotos.map((f) => (
             <li key={f.id}>
-              <button type="button" onClick={() => setAbierta(f)} aria-label={`Ver foto de ${f.autorNombre}`}
+              <button type="button" onClick={() => setAbiertaId(f.id)} aria-label={`Ver foto de ${f.autorNombre}`}
                 className="block w-full aspect-square rounded-2xl overflow-hidden bg-[#f2f4f6] cursor-pointer">
                 <img src={f.thumbUrl} alt="" loading="lazy" className="w-full h-full object-cover" />
               </button>
@@ -192,28 +193,106 @@ export function AlbumClient({ album }: { album: PaginaAlbum }) {
         </nav>
       )}
 
-      {abierta && <Visor foto={abierta} onCerrar={cerrarVisor} />}
+      {indiceAbierta >= 0 && (
+        <Visor fotos={fotos} indice={indiceAbierta} onCambiar={setAbiertaId} onCerrar={cerrarVisor} />
+      )}
     </div>
   );
 }
 
-function Visor({ foto, onCerrar }: { foto: FotoAlbum; onCerrar: () => void }) {
-  const [descargando, setDescargando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+const DESLIZAMIENTO_MINIMO_PX = 50;
+
+function Visor({
+  fotos,
+  indice,
+  onCambiar,
+  onCerrar,
+}: {
+  fotos: FotoAlbum[];
+  indice: number;
+  onCambiar: (id: string) => void;
+  onCerrar: () => void;
+}) {
+  const foto = fotos[indice];
+  const anterior = fotos[indice - 1];
+  const siguiente = fotos[indice + 1];
+  const toque = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const alPulsar = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCerrar();
+      else if (e.key === "ArrowLeft" && anterior) onCambiar(anterior.id);
+      else if (e.key === "ArrowRight" && siguiente) onCambiar(siguiente.id);
     };
     window.addEventListener("keydown", alPulsar);
     return () => window.removeEventListener("keydown", alPulsar);
-  }, [onCerrar]);
+  }, [anterior, siguiente, onCambiar, onCerrar]);
+
+  // Precargar las vecinas para que el cambio sea inmediato
+  useEffect(() => {
+    for (const vecina of [anterior, siguiente]) {
+      if (vecina) new Image().src = vecina.url;
+    }
+  }, [anterior, siguiente]);
+
+  // Con dos dedos se está haciendo zoom: no cuenta como deslizamiento
+  const alTocar = (e: React.TouchEvent) => {
+    toque.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  };
+
+  const alSoltar = (e: React.TouchEvent) => {
+    if (!toque.current) return;
+    const dx = e.changedTouches[0].clientX - toque.current.x;
+    const dy = e.changedTouches[0].clientY - toque.current.y;
+    toque.current = null;
+    if (Math.abs(dx) < DESLIZAMIENTO_MINIMO_PX || Math.abs(dx) < Math.abs(dy)) return;
+    const destino = dx < 0 ? siguiente : anterior;
+    if (destino) onCambiar(destino.id);
+  };
+
+  const flecha =
+    "absolute top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-black/50 text-white hover:bg-black/70 cursor-pointer";
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label={`Foto de ${foto.autorNombre}`}
+      className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-black/90 p-4">
+      <button type="button" autoFocus onClick={onCerrar} aria-label="Cerrar"
+        className="absolute top-4 right-4 p-2 rounded-full bg-white/15 text-white hover:bg-white/30 cursor-pointer">
+        <X className="w-5 h-5" />
+      </button>
+
+      <div className="relative w-full h-[65vh] flex items-center justify-center" onTouchStart={alTocar} onTouchEnd={alSoltar}>
+        <img key={foto.id} src={foto.url} alt={`Foto subida por ${foto.autorNombre}`} className="max-h-full max-w-full object-contain rounded-xl" />
+        {anterior && (
+          <button type="button" onClick={() => onCambiar(anterior.id)} aria-label="Foto anterior" className={`${flecha} left-0`}>
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+        )}
+        {siguiente && (
+          <button type="button" onClick={() => onCambiar(siguiente.id)} aria-label="Foto siguiente" className={`${flecha} right-0`}>
+            <ChevronRight className="w-6 h-6" />
+          </button>
+        )}
+      </div>
+
+      <p className="text-sm text-white text-center">Subida por {foto.autorNombre}</p>
+      <p aria-live="polite" className="text-xs font-bold text-white/70">{indice + 1} de {fotos.length}</p>
+      {/* La key reinicia el estado de la descarga al cambiar de foto */}
+      <BotonDescarga key={foto.id} fotoId={foto.id} />
+      <p className="text-xs text-white/70 text-center">En iPhone, para guardarla en el carrete mantén pulsada la foto.</p>
+    </div>
+  );
+}
+
+function BotonDescarga({ fotoId }: { fotoId: string }) {
+  const [descargando, setDescargando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const descargar = async () => {
     setError(null);
     setDescargando(true);
     try {
-      const res = await enlaceDescarga(foto.id);
+      const res = await enlaceDescarga(fotoId);
       if (!res.ok) {
         setError(res.error);
         return;
@@ -232,21 +311,13 @@ function Visor({ foto, onCerrar }: { foto: FotoAlbum; onCerrar: () => void }) {
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Foto de ${foto.autorNombre}`}
-      className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-black/90 p-4">
-      <button type="button" autoFocus onClick={onCerrar} aria-label="Cerrar"
-        className="absolute top-4 right-4 p-2 rounded-full bg-white/15 text-white hover:bg-white/30 cursor-pointer">
-        <X className="w-5 h-5" />
-      </button>
-      <img src={foto.url} alt={`Foto subida por ${foto.autorNombre}`} className="max-h-[70vh] max-w-full object-contain rounded-xl" />
-      <p className="text-sm text-white">Subida por {foto.autorNombre}</p>
+    <>
       <button type="button" onClick={descargar} disabled={descargando}
         className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#FACC15] text-[#0F2A4A] text-sm font-bold disabled:opacity-60 cursor-pointer">
         <Download className="w-4 h-4" />
         {descargando ? "Preparando..." : "Descargar"}
       </button>
-      <p className="text-xs text-white/70 text-center">En iPhone, para guardarla en el carrete mantén pulsada la foto.</p>
       {error && <p role="alert" className="text-sm font-bold text-[#ffdad6]">{error}</p>}
-    </div>
+    </>
   );
 }
