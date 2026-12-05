@@ -115,3 +115,33 @@ create policy "Escritura service_role en slam-media"
   to service_role
   using (bucket_id = 'slam-media')
   with check (bucket_id = 'slam-media');
+
+-- 5. Álbum del curso: bucket PRIVADO y su tabla. Sin acceso para anon:
+-- el servidor valida la cookie del álbum y entrega enlaces firmados.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'album',
+  'album',
+  false,
+  2097152, -- 2 MB
+  array['image/jpeg']
+)
+on conflict (id) do update
+set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+create table if not exists public.album_fotos (
+  id uuid primary key,
+  path text not null unique,
+  thumb_path text not null unique,
+  autor_nombre text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_album_fotos_created_at on public.album_fotos (created_at desc);
+
+alter table public.album_fotos enable row level security;
+revoke all on public.album_fotos from anon, authenticated;
+grant all privileges on public.album_fotos to service_role;

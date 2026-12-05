@@ -40,6 +40,10 @@ A digital slam book / yearbook for a kindergarten class: a directory of students
 
 There are no user accounts or sessions. Every mutating server action receives the PIN as an argument and must call `validateCoursePin` before doing anything, because the actions run with a key that bypasses RLS. The `/admin` unlock screen is only client-side state; the route itself is public. The same PIN covers posting memories, deleting them, and all admin operations.
 
+### Course album (private)
+
+`/album` is the one place where reads are protected, and the one exception to the PIN rules above. Photos live in the private `album` bucket and `album_fotos` has no `anon` access. Entering the PIN sets a 30-day signed `httpOnly` cookie (`src/lib/album-session.ts`; changing the PIN invalidates it), and the upload and download actions check that cookie instead of receiving the PIN. Deleting still requires the PIN (`/admin`) and does remove the files. `leerPaginaAlbum` (`src/lib/album.ts`) does no permission check, so callers must. Photos upload straight from the browser through signed upload URLs, not as Base64.
+
 ### Mutation convention
 
 Actions return `{ ok, error?, ... }` rather than throwing, then call `revalidatePath` for `/` and the affected profile. Client components hold their own copy of the data in state, so after a successful action they must update it from the result (and usually call `router.refresh()`); a refresh alone does not reset state initialized from props.
